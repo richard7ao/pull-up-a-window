@@ -1,0 +1,12 @@
+{
+  "name": "pull-up-a-window",
+  "version": "1.0.0",
+  "description": "Pinch the air in front of your camera and pull a window open, with you inside it.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "homepage": "https://previews-delta-indol.vercel.app/portfolio/showcase/worlds/windows/",
+  "repository": "github:richard7ao/pull-up-a-window"
+}
