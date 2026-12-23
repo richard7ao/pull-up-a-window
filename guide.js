@@ -4,10 +4,11 @@ const NEXT = [ // second, hand, first corner, last corner, seconds it's pulled f
 ];
 export const EARLY = 1, TAKE = 19;
 export function createGuide(stage) {
-  const el = document.createElement('div'); el.id = 'guide'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i class="box"></i><b class="dot"></b><p></p>'; stage.append(el); const [box, dot, word] = el.children, pc = (v) => `${(v * 100).toFixed(2)}%`;
-  return { /** s: seconds since the film started, or null when it isn't running. */ show(s) {
-    const n = s === null ? null : NEXT.findLast((w) => s >= w[0] - EARLY && s <= w[0] + w[6]); el.hidden = !n; if (!n) return; const [t, hand, x0, y0, x1, y1, , how] = n, k = Math.max(0, Math.min(1, (s - t) / n[6])), go = s >= t;
-    Object.assign(box.style, { left: pc(x0), top: pc(y0), width: pc(x1 - x0), height: pc(y1 - y0) }); Object.assign(dot.style, { left: pc(go ? x0 + (x1 - x0) * k : x0), top: pc(go ? y0 + (y1 - y0) * k : y0) }); el.classList.toggle('go', go); const text = go ? 'Pull' : `${hand}${how ? `, ${how}` : ''}`; if (word.textContent !== text) word.textContent = text; Object.assign(word.style, { left: pc(Math.min(.72, x0)), top: pc(y0 > .2 ? y0 - .1 : y1 + .02) });
+  const el = document.createElement('div'); el.id = 'guide'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i class="box next"></i><b class="dot next"></b><i class="box"></i><b class="dot"></b><p></p>'; stage.append(el); const [box2, dot2, box, dot, word] = el.children, pc = (v) => `${(v * 100).toFixed(2)}%`;
+  const lay = (box, dot, [, , x0, y0, x1, y1], k) => { Object.assign(box.style, { left: pc(x0), top: pc(y0), width: pc(x1 - x0), height: pc(y1 - y0) }); Object.assign(dot.style, { left: pc(x0 + (x1 - x0) * k), top: pc(y0 + (y1 - y0) * k) }); };
+  return { /** s: seconds since the film started, or null when it isn't running. An outline stays up until its own pull is over; the one after it waits beside it, fainter and without words. */ show(s) {
+    const [n, then] = s === null ? [] : NEXT.filter((w) => s >= w[0] - EARLY && s <= w[0] + w[6]); el.hidden = !n; if (!n) return; const [t, hand, x0, y0, , y1, long, how] = n, go = s >= t;
+    lay(box, dot, n, Math.max(0, Math.min(1, (s - t) / long))); box2.hidden = dot2.hidden = !then; if (then) lay(box2, dot2, then, 0); el.classList.toggle('go', go); const text = go ? 'Pull' : `${hand}${how ? `, ${how}` : ''}`; if (word.textContent !== text) word.textContent = text; Object.assign(word.style, { left: pc(Math.min(.72, x0)), top: pc(y0 > .2 ? y0 - .1 : y1 + .02) });
   } };
 }
 /** The camera's own picture, turned as in a mirror and cut to the same shape, with nothing drawn on it. `draw(x, w, h)` paints one picture. */
